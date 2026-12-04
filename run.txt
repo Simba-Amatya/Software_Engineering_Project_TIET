@@ -1,0 +1,6 @@
+run website
+sudo /opt/lampp/lampp start
+npm run dev
+python3 -m venv venv
+source venv/bin/activate
+python -m uvicorn main:app --reload --port 8000
