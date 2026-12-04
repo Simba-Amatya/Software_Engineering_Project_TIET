@@ -1,273 +1,182 @@
-## Overview
+# MarketLens
 
-This project uses the following tech stack:
-- Vite
-- Typescript
-- React Router v7 (all imports from `react-router` instead of `react-router-dom`)
-- React 19 (for frontend components)
-- Tailwind v4 (for styling)
-- Shadcn UI (for UI components library)
-- Lucide Icons (for icons)
-- Convex (for backend & database)
-- Convex Auth (for authentication)
-- Framer Motion (for animations)
-- Three js (for 3d models)
+A web application for tracking Indian stocks. It combines a live market dashboard, a personal watchlist with alerts, a stock-only news feed and a machine learning price forecaster.
 
-All relevant files live in the 'src' directory.
+Built for **UCS503 - Software Engineering Lab** at Thapar Institute of Engineering & Technology (TIET), Patiala.
 
-Use bun for the package manager.
+## Team
 
-## Setup
+| Name | Roll No. |
+| --- | --- |
+| Amatya Simba | 1024170346 |
+| Akshat Prakash Singh | 1024170348 |
+| Aayush A Sapra | 1024170351 |
 
-This project is set up already and running on a cloud environment, as well as a convex development in the sandbox.
+## Features
 
-## Environment Variables
+- **Authentication**: register and log in with validation and hashed passwords; protected routes
+- **Live dashboard**: NIFTY 50, SENSEX, NIFTY BANK and NIFTY IT, plus a watchlist with price, change and percent change
+- **Stock charts**: 1D, 1W, 1M and 1Y ranges
+- **Search and watchlist**: search any NSE / BSE stock, add it, star favourites
+- **Notifications**: in-app bell for large price moves, index moves, watchlist and ML events
+- **News**: stock-only headlines by sector (Market, Indices, Banking, IT, Auto, Pharma, Energy) or by a single stock
+- **ML Lab**: choose a stock and a horizon (1 to 30 days), run the model, see MSE, MAE, R2, the forecast and test predictions
+- **Resilience**: server-side caching, automatic pause when the data source rate-limits (HTTP 429), stale data is flagged, demo data is shown if the backend is unreachable
 
-The project is set up with project specific CONVEX_DEPLOYMENT and VITE_CONVEX_URL environment variables on the client side.
+## Tech Stack
 
-The convex server has a separate set of environment variables that are accessible by the convex backend.
+| Layer | Technology |
+| --- | --- |
+| Front end | React 19, TypeScript, Vite, React Router v7, Tailwind CSS v4, shadcn/ui, Recharts, Framer Motion, Lucide icons |
+| Back end | PHP 8 on Apache (XAMPP), PDO, cURL |
+| Database | MySQL / MariaDB managed with phpMyAdmin |
+| ML service | Python REST service (XGBoost) on port 8000 |
+| Data sources | Yahoo Finance (prices, history, search), Google News RSS (headlines) |
 
-Currently, these variables include auth-specific keys: JWKS, JWT_PRIVATE_KEY, and SITE_URL.
+> Note: all imports use `react-router` (not `react-router-dom`).
 
-
-# Using Authentication (Important!)
-
-You must follow these conventions when using authentication.
-
-## Auth is already set up.
-
-All convex authentication functions are already set up. The auth currently uses email OTP and anonymous users, but can support more.
-
-The email OTP configuration is defined in `src/convex/auth/emailOtp.ts`. DO NOT MODIFY THIS FILE.
-
-Also, DO NOT MODIFY THESE AUTH FILES: `src/convex/auth.config.ts` and `src/convex/auth.ts`.
-
-## Using Convex Auth on the backend
-
-On the `src/convex/users.ts` file, you can use the `getCurrentUser` function to get the current user's data.
-
-## Using Convex Auth on the frontend
-
-The `/auth` page is already set up to use auth. Navigate to `/auth` for all log in / sign up sequences.
-
-You MUST use this hook to get user data. Never do this yourself without the hook:
-```typescript
-import { useAuth } from "@/hooks/use-auth";
-
-const { isLoading, isAuthenticated, user, signIn, signOut } = useAuth();
-```
-
-## Protected Routes
-
-The starter `/dashboard` route is protected with `RequireAuth`, which sends
-signed-out users to `/auth?returnTo=<current route>`. Extend that page for the
-product's authenticated experience, and reuse `RequireAuth` when adding another
-protected route.
-
-## Auth Page
-
-The auth page is defined in `src/pages/Auth.tsx`. Send sign-in and sign-up actions
-to `/auth`.
-
-## Authorization
-
-You can perform authorization checks on the frontend and backend.
-
-On the frontend, you can use the `useAuth` hook to get the current user's data and authentication state.
-
-You should also be protecting queries, mutations, and actions at the base level, checking for authorization securely.
-
-## Adding a redirect after auth
-
-The `/auth` route in `src/main.tsx` redirects to `/dashboard` by default. If the
-product's main authenticated route is different, update `redirectAfterAuth` to
-that route. A validated same-origin `returnTo` query parameter takes priority so
-users can resume the protected page they originally requested. Never leave an
-authenticated product redirecting back to the public landing page.
-
-## Complete authenticated products
-
-When the requested product implies accounts, a workspace, a dashboard, or other
-signed-in functionality, the task is not complete with only a landing page and
-auth form. Build the main authenticated experience, protect its route, and verify
-that signing in reaches it.
-
-# Frontend Conventions
-
-You will be using the Vite frontend with React 19, Tailwind v4, and Shadcn UI.
-
-Generally, pages should be in the `src/pages` folder, and components should be in the `src/components` folder.
-
-Shadcn primitives are located in the `src/components/ui` folder and should be used by default.
-
-## Page routing
-
-Your page component should go under the `src/pages` folder.
-
-When adding a page, update the react router configuration in `src/main.tsx` to include the new route you just added.
-
-## Shad CN conventions
-
-Follow these conventions when using Shad CN components, which you should use by default.
-- Remember to use "cursor-pointer" to make the element clickable
-- For title text, use the "tracking-tight font-bold" class to make the text more readable
-- Always make apps MOBILE RESPONSIVE. This is important
-- AVOID NESTED CARDS. Try and not to nest cards, borders, components, etc. Nested cards add clutter and make the app look messy.
-- AVOID SHADOWS. Avoid adding any shadows to components. stick with a thin border without the shadow.
-- Avoid skeletons; instead, use the loader2 component to show a spinning loading state when loading data.
-
-
-## Landing Pages
-
-You must always create good-looking designer-level styles to your application. 
-- Make it well animated and fit a certain "theme", ie neo brutalist, retro, neumorphism, glass morphism, etc
-
-Use known images and emojis from online.
-
-If the user is logged in already, show the get started button to say "Dashboard" or "Profile" instead to take them there.
-
-## Responsiveness and formatting
-
-Make sure pages are wrapped in a container to prevent the width stretching out on wide screens. Always make sure they are centered aligned and not off-center.
-
-Always make sure that your designs are mobile responsive. Verify the formatting to ensure it has correct max and min widths as well as mobile responsiveness.
-
-- Always create sidebars for protected dashboard pages and navigate between pages
-- Always create navbars for landing pages
-- On these bars, the created logo should be clickable and redirect to the index page
-
-## Animating with Framer Motion
-
-You must add animations to components using Framer Motion. It is already installed and configured in the project.
-
-To use it, import the `motion` component from `framer-motion` and use it to wrap the component you want to animate.
-
-
-### Other Items to animate
-- Fade in and Fade Out
-- Slide in and Slide Out animations
-- Rendering animations
-- Button clicks and UI elements
-
-Animate for all components, including on landing page and app pages.
-
-## Three JS Graphics
-
-Your app comes with three js by default. You can use it to create 3D graphics for landing pages, games, etc.
-
-
-## Colors
-
-You can override colors in: `src/index.css`
-
-This uses the oklch color format for tailwind v4.
-
-Always use these color variable names.
-
-Make sure all ui components are set up to be mobile responsive and compatible with both light and dark mode.
-
-Set theme using `dark` or `light` variables at the parent className.
-
-## Styling and Theming
-
-When changing the theme, always change the underlying theme of the shad cn components app-wide under `src/components/ui` and the colors in the index.css file.
-
-Avoid hardcoding in colors unless necessary for a use case, and properly implement themes through the underlying shad cn ui components.
-
-When styling, ensure buttons and clickable items have pointer-click on them (don't by default).
-
-Always follow a set theme style and ensure it is tuned to the user's liking.
-
-## Toasts
-
-You should always use toasts to display results to the user, such as confirmations, results, errors, etc.
-
-Use the shad cn Sonner component as the toaster. For example:
+## Architecture
 
 ```
-import { toast } from "sonner"
-
-import { Button } from "@/components/ui/button"
-export function SonnerDemo() {
-  return (
-    <Button
-      variant="outline"
-      onClick={() =>
-        toast("Event has been created", {
-          description: "Sunday, December 03, 2023 at 9:00 AM",
-          action: {
-            label: "Undo",
-            onClick: () => console.log("Undo"),
-          },
-        })
-      }
-    >
-      Show Toast
-    </Button>
-  )
-}
+Browser (React SPA, :5173)
+   |  REST / JSON
+   +--> Apache + PHP (marketlens-api, :80) --> MySQL (users)
+   |         |--> Yahoo Finance   (quotes, history, search)
+   |         |--> Google News RSS (news)
+   |         `--> temp-folder JSON cache
+   `--> Python ML service (:8000)
 ```
 
-Remember to import { toast } from "sonner". Usage: `toast("Event has been created.")`
+## Project Structure
 
-## Dialogs
+```
+marketlens-api/            PHP backend (copy to the XAMPP htdocs folder)
+  config.php               CORS headers and PDO connection
+  register.php, login.php  authentication
+  stocks.php               quotes and history (cache, failover, 429 cooldown)
+  search.php               stock search
+  news.php                 stock-only news
+  test.php                 database connection check
 
-Always ensure your larger dialogs have a scroll in its content to ensure that its content fits the screen size. Make sure that the content is not cut off from the screen.
-
-Ideally, instead of using a new page, use a Dialog instead. 
-
-# Using the Convex backend
-
-You will be implementing the convex backend. Follow your knowledge of convex and the documentation to implement the backend.
-
-## The Convex Schema
-
-You must correctly follow the convex schema implementation.
-
-The schema is defined in `src/convex/schema.ts`.
-
-Do not include the `_id` and `_creationTime` fields in your queries (it is included by default for each table).
-Do not index `_creationTime` as it is indexed for you. Never have duplicate indexes.
-
-
-## Convex Actions: Using CRUD operations
-
-When running anything that involves external connections, you must use a convex action with "use node" at the top of the file.
-
-You cannot have queries or mutations in the same file as a "use node" action file. Thus, you must use pre-built queries and mutations in other files.
-
-You can also use the pre-installed internal crud functions for the database:
-
-```ts
-// in convex/users.ts
-import { crud } from "convex-helpers/server/crud";
-import schema from "./schema.ts";
-
-export const { create, read, update, destroy } = crud(schema, "users");
-
-// in some file, in an action:
-const user = await ctx.runQuery(internal.users.read, { id: userId });
-
-await ctx.runMutation(internal.users.update, {
-  id: userId,
-  patch: {
-    status: "inactive",
-  },
-});
+src/
+  pages/                   Landing, Auth, Dashboard, MlLab, News, NotFound
+  components/              AppHeader, Navbar, StockChart, RequireAuth, LogoDropdown, ui/
+  contexts/                AuthContext
+  lib/                     stockApi.ts, newsApi.ts, notifications.ts, ml/mlApi.ts
+  data/                    mockData.ts (demo fallback)
+  index.css                theme colours
+  main.tsx                 routes
+public/                    logo.svg and other static files
 ```
 
+## Getting Started
 
-## Common Convex Mistakes To Avoid
+### 1. Start XAMPP
 
-When using convex, make sure:
-- Document IDs are referenced as `_id` field, not `id`.
-- Document ID types are referenced as `Id<"TableName">`, not `string`.
-- Document object types are referenced as `Doc<"TableName">`.
-- Keep schemaValidation to false in the schema file.
-- You must correctly type your code so that it passes the type checker.
-- You must handle null / undefined cases of your convex queries for both frontend and backend, or else it will throw an error that your data could be null or undefined.
-- Always use the `@/folder` path, with `@/convex/folder/file.ts` syntax for importing convex files.
-- This includes importing generated files like `@/convex/_generated/server`, `@/convex/_generated/api`
-- Remember to import functions like useQuery, useMutation, useAction, etc. from `convex/react`
-- NEVER have return type validators.
-# Software_Engineering_Project_TIET
+```bash
+sudo /opt/lampp/lampp start
+sudo /opt/lampp/lampp status     # Apache and MySQL should be running
+```
+
+### 2. Create the database
+
+1. Open `http://localhost/phpmyadmin`
+2. Create a database named `marketlens` (collation `utf8mb4_general_ci`)
+3. Open the **SQL** tab and run:
+
+```sql
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 3. Install the PHP API
+
+```bash
+sudo cp -r marketlens-api /opt/lampp/htdocs/
+```
+
+Check it at `http://localhost/marketlens-api/test.php`. It should report a working database connection.
+
+The default XAMPP login (`root`, empty password) is set in `marketlens-api/config.php`. Change it there if your MySQL user is different.
+
+### 4. Start the ML service
+
+Start the Python ML service so it listens on `http://localhost:8000` and provides:
+
+- `GET /symbols`
+- `POST /predict` with `{ "symbol": "...", "horizon": 1-30 }`
+
+### 5. Run the front end
+
+```bash
+bun install        # or: npm install
+bun run dev        # or: npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Configuration
+
+| What | Where | Default |
+| --- | --- | --- |
+| PHP API base URL | `src/lib/stockApi.ts`, `src/lib/newsApi.ts` | `http://localhost/marketlens-api` |
+| ML service URL | `src/lib/ml/mlApi.ts` | `http://localhost:8000` |
+| Allowed front end origin (CORS) | `marketlens-api/config.php` | `http://localhost:5173` |
+| Database credentials | `marketlens-api/config.php` | `root` / empty password |
+
+The front end must run on port **5173**, or the CORS origin in `config.php` must be changed to match.
+
+## API Endpoints
+
+| Endpoint | Method | Parameters | Returns |
+| --- | --- | --- | --- |
+| `register.php` | POST | `name`, `email`, `password` | `{ success, message }` |
+| `login.php` | POST | `email`, `password` | `{ success, user }` |
+| `stocks.php` | GET | `symbol`, optional `range` = `1D` `1W` `1M` `1Y` | quote or history |
+| `search.php` | GET | `q` (2 to 40 characters) | matching symbols |
+| `news.php` | GET | `topic` (`market`, `indices`, `banking`, `it`, `auto`, `pharma`, `energy`) or `symbol` | headlines |
+
+Add `&debug=1` to `news.php` to see what each upstream request returned.
+
+## Caching
+
+Responses are cached as JSON files in the server temp folder:
+
+| Data | Time to live |
+| --- | --- |
+| Quote | 10 s |
+| 1D chart | 30 s |
+| 1W chart | 2 min |
+| 1M chart | 10 min |
+| 1Y chart | 1 h |
+| Search | 10 min |
+| News | 5 min |
+
+If Yahoo Finance answers HTTP 429, the server stops calling it for 2 minutes and serves the saved copy. Stale responses carry a `stale` flag and the dashboard shows a delayed warning.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "Backend unreachable - showing demo data" | Start Apache; check `http://localhost/marketlens-api/stocks.php?symbol=TCS` |
+| Prices stuck or delayed | Yahoo may be rate-limiting your IP (HTTP 429). Close extra tabs and wait; cached data is used meanwhile |
+| News tab empty or error | Open `news.php?topic=market&debug=1` and check the `http` values. Needs internet access |
+| ML Lab error | Make sure the Python service is running on port 8000 |
+| CORS error in the browser console | Run the front end on port 5173 or update the origin in `config.php` |
+| Tab icon not updating | Replace `public/logo.svg` (not only `src/assets/logo.svg`) and hard refresh with Ctrl+Shift+R |
+
+## Known Limitations
+
+- The login session is kept in the browser (`localStorage`); a token or server session would be needed for production.
+- Watchlist, favourites and notifications are stored per browser, not in the database.
+- Free Yahoo Finance data can be delayed or rate limited.
+- Forecasts are for learning only and are not investment advice.
+
+## License
+
+Academic project for UCS503, TIET Patiala.
